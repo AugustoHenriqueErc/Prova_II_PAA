@@ -2,144 +2,141 @@
 
 ## Visão Geral
 
-Este projeto implementa uma simulação de Monte Carlo para estimar a área de um lago modelado como um triângulo equilátero de lado 2 km. O triângulo está inserido em um terreno quadrado de lado 4 km. A simulação estima a área do triângulo gerando pontos aleatórios dentro do quadrado e verificando quantos deles caem dentro do triângulo.
+Este projeto implementa o método de Monte Carlo para estimar a área de um triângulo equilátero de lado 2, inscrito em um quadrado de lado 4.
+
+A estimativa é obtida por meio da geração de pontos aleatórios uniformemente distribuídos dentro do quadrado. A proporção de pontos que pertencem ao triângulo é utilizada para calcular sua área aproximada.
+
+Para reduzir a influência da aleatoriedade, o programa executa **30 simulações independentes** para cada quantidade de pontos amostrados e calcula a média das áreas estimadas e do erro absoluto.
 
 ---
 
-## Modelagem Geométrica
+# Modelagem Geométrica
 
-### Quadrado
+## Quadrado
 
-O terreno quadrado é definido pelas coordenadas:
+O quadrado utilizado na simulação possui:
 
-* Vértice inferior esquerdo: (0, 0)
-* Vértice superior direito: (4, 4)
+- Vértice inferior esquerdo: (0,0)
+- Vértice superior direito: (4,4)
 
 Área do quadrado:
 
-[
-A_{quadrado} = 4 \times 4 = 16 \ km^2
-]
-
-### Triângulo Equilátero
-
-O triângulo equilátero possui lado de 2 km.
-
-Altura do triângulo:
-
-[
-h = \frac{\sqrt{3}}{2} \times 2 = \sqrt{3}
-]
-
-Os vértices do triângulo são definidos como:
-
-* A = (1, 1)
-* B = (3, 1)
-* C = (2, 1 + √3)
-
-Área exata do triângulo:
-
-[
-A_{triangulo} = \frac{\sqrt{3}}{4}(2)^2 = \sqrt{3}
-]
-
-[
-A_{triangulo} \approx 1,7320508076 \ km^2
-]
+```
+Aquadrado = 4 × 4 = 16
+```
 
 ---
 
-## Método de Monte Carlo
+## Triângulo Equilátero
 
-O método de Monte Carlo estima a área do triângulo por meio de amostragem aleatória.
+O triângulo possui lado igual a 2.
 
-Para cada simulação:
+Sua altura é dada por:
 
-1. Geram-se N pontos aleatórios uniformemente distribuídos dentro do quadrado.
-2. Conta-se quantos desses pontos caem dentro do triângulo.
-3. A área é estimada pela fórmula:
+```
+h = (√3 / 2) × 2 = √3
+```
 
-[
-A_{estimada} =
-\frac{\text{Pontos Dentro do Triângulo}}{\text{Total de Pontos}}
-\times
-A_{quadrado}
-]
+Os vértices utilizados no código são:
 
----
+```
+A = (0,0)
+B = (2,0)
+C = (1,√3)
+```
 
-## Teste de Pertencimento ao Triângulo
+Área exata:
 
-Para determinar se um ponto pertence ao triângulo, o algoritmo utiliza o método do sinal do produto vetorial.
+```
+Atriângulo = (√3 / 4) × 2² = √3
+```
 
-Para um ponto P e os vértices A, B e C:
+Valor numérico:
 
-1. Calcula-se a orientação de P em relação a cada lado do triângulo.
-2. Se todas as orientações possuírem o mesmo sinal (todas positivas ou todas negativas), o ponto está dentro do triângulo.
-3. Caso contrário, o ponto está fora do triângulo.
-
-Esse método é eficiente e adequado para simulações de Monte Carlo com grande quantidade de pontos.
-
----
-
-## Algoritmo
-
-1. Definir as coordenadas do quadrado e do triângulo.
-
-2. Inicializar o gerador de números aleatórios com uma semente específica.
-
-3. Gerar N pontos aleatórios dentro do quadrado.
-
-4. Para cada ponto:
-
-   * Verificar se ele está dentro do triângulo.
-   * Caso esteja, incrementar o contador de pontos internos.
-
-5. Estimar a área do triângulo utilizando a fórmula de Monte Carlo.
-
-6. Repetir a simulação 30 vezes utilizando as sementes:
-
-   s, s+1, s+2, ..., s+29
-
-7. Calcular:
-
-   * A média das áreas estimadas.
-   * O erro absoluto médio.
-
-8. Repetir o experimento para:
-
-   * N = 100
-   * N = 1.000
-   * N = 10.000
-   * N = 100.000
-
-9. Comparar os resultados obtidos com a área exata.
+```
+Atriângulo ≈ 1,7320508076
+```
 
 ---
 
-## Configuração Experimental
+# Método de Monte Carlo
+
+Para uma simulação com **N** pontos:
+
+1. São gerados N pontos aleatórios dentro do quadrado.
+2. Cada ponto é testado para verificar se pertence ao triângulo.
+3. Conta-se a quantidade de pontos internos.
+4. A área é estimada por:
+
+```
+Área Estimada =
+(Pontos dentro do triângulo / Total de pontos) × Área do quadrado
+```
+
+---
+
+# Verificação de Pertencimento ao Triângulo
+
+Para determinar se um ponto pertence ao triângulo, o programa utiliza o sinal da equação das retas que formam seus lados.
+
+Para cada ponto:
+
+1. Calcula-se sua posição em relação aos três lados do triângulo.
+2. Se os três resultados possuem o mesmo sinal, o ponto pertence ao triângulo.
+3. Caso contrário, o ponto está fora.
+
+Esse método possui baixo custo computacional e é bastante utilizado em algoritmos geométricos.
+
+---
+
+# Algoritmo
+
+Para cada quantidade de pontos (**N**):
+
+1. Inicializa-se o gerador de números aleatórios com uma semente.
+2. Executam-se **30 simulações independentes**, utilizando sementes consecutivas.
+3. Em cada simulação:
+
+   - Geram-se N pontos aleatórios no quadrado;
+   - Conta-se quantos pertencem ao triângulo;
+   - Calcula-se a área estimada.
+
+4. Após as 30 execuções, calcula-se:
+
+   - Média das áreas estimadas;
+   - Erro absoluto médio em relação à área exata.
+
+5. Os resultados são apresentados em formato de tabela.
+
+---
+
+# Configuração Experimental
 
 Semente inicial:
 
-```text
-12345
+```
+17
 ```
 
-Sementes utilizadas em cada experimento:
+Sementes utilizadas:
 
-```text
-12345, 12346, ..., 12374
+```
+17
+18
+19
+...
+46
 ```
 
-Quantidade de simulações para cada valor de N:
+Número de simulações por experimento:
 
-```text
+```
 30
 ```
 
-Tamanhos de amostra avaliados:
+Quantidade de pontos utilizada:
 
-```text
+```
 100
 1000
 10000
@@ -148,23 +145,84 @@ Tamanhos de amostra avaliados:
 
 ---
 
-## Tabela de Resultados
+# Estrutura do Programa
 
-| N       |        Área Média Estimada | Área Exata |        Erro Absoluto Médio | Semente Inicial |
-| ------- | -------------------------: | ---------: | -------------------------: | --------------: |
-| 100     | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) |           12345 |
-| 1.000   | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) |           12345 |
-| 10.000  | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) |           12345 |
-| 100.000 | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) |           12345 |
+O programa está organizado nas seguintes funções:
+
+### `lineEquation()`
+
+Calcula o sinal da equação da reta formada por dois vértices do triângulo.
 
 ---
 
-## Análise do Erro
+### `isInsideTriangle()`
 
-À medida que o número de pontos amostrados aumenta, a estimativa produzida pelo método de Monte Carlo torna-se mais precisa. A proporção de pontos que caem dentro do triângulo converge para a probabilidade real associada à sua área. Consequentemente, o erro absoluto médio diminui conforme N cresce. Amostras pequenas apresentam maior variabilidade nos resultados, enquanto amostras maiores produzem estimativas mais próximas da área exata. A taxa de convergência do método de Monte Carlo é aproximadamente proporcional a:
+Determina se um ponto pertence ao interior do triângulo utilizando o sinal das três retas.
 
-[
-\frac{1}{\sqrt{N}}
-]
+---
 
-Portanto, para aumentar significativamente a precisão da estimativa, é necessário aumentar consideravelmente o número de pontos gerados.
+### `monteCarloSimulation()`
+
+Executa uma única simulação de Monte Carlo.
+
+Recebe:
+
+- quantidade de pontos;
+- semente do gerador de números aleatórios.
+
+Retorna:
+
+- área estimada do triângulo.
+
+---
+
+### `runExperiment()`
+
+Executa 30 simulações utilizando sementes consecutivas.
+
+Calcula:
+
+- média das áreas estimadas;
+- média do erro absoluto.
+
+---
+
+### `SimulationResult`
+
+Classe responsável por armazenar:
+
+- área média estimada;
+- erro absoluto médio.
+
+---
+
+# Tabela de Resultados
+
+| N | Área Média Estimada | Área Exata | Erro Absoluto Médio | Semente Inicial |
+|---:|--------------------:|-----------:|--------------------:|----------------:|
+| 100 | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) | 17 |
+| 1.000 | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) | 17 |
+| 10.000 | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) | 17 |
+| 100.000 | (obtido experimentalmente) | 1,73205081 | (obtido experimentalmente) | 17 |
+
+---
+
+# Análise dos Resultados
+
+À medida que o número de pontos aumenta, a estimativa da área torna-se mais precisa.
+
+Isso ocorre porque a proporção de pontos que pertencem ao triângulo converge para a probabilidade real de um ponto aleatório do quadrado estar em seu interior.
+
+Como consequência:
+
+- a média das áreas estimadas aproxima-se da área exata;
+- o erro absoluto médio tende a diminuir;
+- a variabilidade entre as simulações também diminui.
+
+A taxa de convergência do método de Monte Carlo é aproximadamente proporcional a:
+
+```
+1 / √N
+```
+
+Assim, para obter estimativas significativamente mais precisas, é necessário aumentar consideravelmente o número de pontos amostrados.
