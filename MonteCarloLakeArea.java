@@ -98,6 +98,26 @@ public class MonteCarloLakeArea {
         );
     }
 
+    /**
+     * Executa uma única simulação de Monte Carlo,
+     * calcula o erro absoluto em relação à área exata
+     * e imprime os resultados formatados.
+     */
+    static void printSingleSimulationResult(int numberOfPoints, long seed) {
+
+        double estimatedArea = monteCarloSimulation(numberOfPoints, seed);
+        double absoluteError = Math.abs(estimatedArea - EXACT_AREA);
+
+        System.out.printf(
+            "%-10d %-20.8f %-20.8f %-20.8f %-10d%n",
+            numberOfPoints,
+            estimatedArea,
+            EXACT_AREA,
+            absoluteError,
+            seed
+        );
+    }
+
     public static void main(String[] args) {
 
         //matrícula Augusto Henrique 083476
@@ -129,11 +149,25 @@ public class MonteCarloLakeArea {
                 initialSeed
             );
         }
+
+        System.out.println("Single Monte Carlo Simulation");
+        System.out.printf(
+            "%-10s %-20s %-20s %-20s %-10s%n",
+            "N",
+            "Estimated Area",
+            "Exact Area",
+            "Absolute Error",
+            "Seed"
+        );
+
+        int[] singleSamples = {100, 1000, 10000, 100000};
+
+        for (int N : singleSamples) {
+            printSingleSimulationResult(N, initialSeed);
+        }
+
     }
 
-    /**
-     * Stores the results of the 30 simulations.
-     */
     static class SimulationResult {
 
         double averageArea;
